@@ -68,6 +68,26 @@ int sigaction(int sig, const struct sigaction *act, struct sigaction *oldact)
     return (int)syscall_3(NR_SACT, sig, (word_t)act, (word_t)oldact);
 }
 
+int shmget(int key, size_t size, int shmflg)
+{
+    return (int)syscall_3(NR_SHMGET, (word_t)key, (word_t)size, (word_t)shmflg);
+}
+
+void *shmat(int shmid, const void *shmaddr, int shmflg)
+{
+    return (void *)syscall_3(
+        NR_SHMAT,
+        (word_t)shmid,
+        (word_t)shmaddr,
+        (word_t)shmflg
+    );
+}
+
+int shmdt(const void *shmaddr)
+{
+    return (int)syscall_1(NR_SHMDT, (word_t)shmaddr);
+}
+
 void dprintf(const char *fmt, ...)
 {
     char    buf[256];

@@ -19,7 +19,7 @@
 #include <services.h>
 #include <softirq.h>
 #include <syscall.h>
-#include <syscall/ipc/shm.h>
+#include <syscall/ipc/shm/kernel.h>
 #include <sysinfo.h>
 #include <task.h>
 #include <task/process.h>

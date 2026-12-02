@@ -17,7 +17,7 @@
 #include <mem/struct.h>
 #include <panic.h>
 #include <print.h>
-#include <syscall/ipc/shm.h>
+#include <syscall/ipc/shm/kernel.h>
 #include <sysinfo.h>
 #include <task.h>
 #include <task/struct.h>

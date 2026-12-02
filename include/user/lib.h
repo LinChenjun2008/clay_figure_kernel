@@ -12,6 +12,7 @@
 
 // system calls
 #include <syscall/ipc/msg.h>
+#include <syscall/ipc/shm.h>
 
 #ifndef NULL
 #    define NULL ((void *)0)
@@ -94,6 +95,11 @@ void *allocate_pages(void *addr, size_t pages);
 void  free_pages(void *addr, size_t pages);
 int   kill(pid_t pid, int sig);
 int   sigaction(int sig, const struct sigaction *act, struct sigaction *oldact);
+
+// 共享内存. shmat 失败时返回的地址满足 (intptr_t) < 0
+int   shmget(int key, size_t size, int shmflg);
+void *shmat(int shmid, const void *shmaddr, int shmflg);
+int   shmdt(const void *shmaddr);
 
 void  lib_allocator_init(void);
 void *malloc(size_t size);

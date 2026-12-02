@@ -14,7 +14,7 @@
 #include <mem/page.h>
 #include <mem/struct.h>
 #include <panic.h>
-#include <syscall/ipc/shm.h>
+#include <syscall/ipc/shm/kernel.h>
 #include <task.h>
 #include <task/struct.h>
 
@@ -513,9 +513,9 @@ int shm_fork_discard(struct mm_struct *dst, struct mm_struct *src)
         uintptr_t virt = area->virt;
         size_t    size = area->pages * PG_SIZE;
 
-        struct vm_struct *vm = &dst->vm_map.table;
+        struct free_table *ft = &dst->vm_map.table;
 
-        if (ft_set_flags(&vm->table, virt, size, VM_FREE) < 0)
+        if (ft_set_flags(ft, virt, size, VM_FREE) < 0)
         {
             return -EINVAL;
         }
