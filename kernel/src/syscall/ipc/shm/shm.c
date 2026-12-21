@@ -298,19 +298,16 @@ end:
     return seg;
 }
 
-// 创建者总能附着, 其它任务按 mode 位判断
+// 创建者总能附着, 其它任务按 mode 的 other 权限位判断
 static int shm_access_check(struct task *task, struct shm_seg *seg, int ro)
 {
     if (task->pid == seg->cpid)
     {
         return 1;
     }
-    if (seg->mode == 0)
-    {
-        return 1;
-    }
-    int need = ro ? 0444 : 0666;
-    return (seg->mode & need) == need;
+    int perm = seg->mode & 7;
+    int need = ro ? 4 : 6;
+    return (perm & need) == need;
 }
 
 
