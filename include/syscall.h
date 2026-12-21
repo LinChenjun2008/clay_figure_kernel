@@ -19,7 +19,11 @@
 #define NR_SACT 9  // signal action
 #define NR_SRET 10 // signal return
 
-#define NR_CONT 11
+#define NR_SHMGET 11 // 创建/查找共享内存段
+#define NR_SHMAT  12 // 附着共享内存段
+#define NR_SHMDT  13 // 解除附着
+
+#define NR_CONT 14
 
 #ifndef __ASSEMBLER__
 

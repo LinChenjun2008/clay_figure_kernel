@@ -20,7 +20,8 @@
 #include <errno.h>
 #include <mem.h>
 #include <print.h>
-#include <syscall/ipc.h>
+#include <syscall/ipc/msg.h>
+#include <syscall/ipc/shm/kernel.h>
 #include <task.h>
 #include <task/fork.h>
 #include <task/process.h>
@@ -102,7 +103,7 @@ static word_t sys_wait(struct pt_regs *regs)
 }
 
 // 发送消息
-// 校验用户参数并构造msg_head副本供ipc_send使用
+// 校验用户参数并构造msg_head副本供msg_send使用
 static word_t sys_send(struct pt_regs *regs)
 {
     struct task     *task     = get_current_task();
@@ -134,7 +135,7 @@ static word_t sys_send(struct pt_regs *regs)
         return 0;
     }
 
-    return (word_t)ipc_send(&msg, dst_pid);
+    return (word_t)msg_send(&msg, dst_pid);
 }
 
 // 接收消息
@@ -142,7 +143,7 @@ static word_t sys_send(struct pt_regs *regs)
 static word_t sys_recv(struct pt_regs *regs)
 {
     struct msg_head *user_msg = (struct msg_head *)regs->rsi;
-    int              option   = (int)regs->rdx;
+    int              options  = (int)regs->rdx;
     struct msg_head  msg;
     int              ret;
 
@@ -153,7 +154,7 @@ static word_t sys_recv(struct pt_regs *regs)
         return (word_t)ret;
     }
 
-    ret = ipc_recv(&msg, option);
+    ret = msg_recv(&msg, options);
 
     // 把接收结果(来源/类型/实际长度)写回用户消息头
     *user_msg = msg;
@@ -183,6 +184,35 @@ static word_t sys_kill(struct pt_regs *regs)
     int   sig = (int)regs->rdx;
 
     return send_signal_from_user(pid, sig);
+}
+
+// shmget(key, size, shmflg)
+static word_t sys_shmget(struct pt_regs *regs)
+{
+    int    key    = (int)regs->rsi;
+    size_t size   = (size_t)regs->rdx;
+    int    shmflg = (int)regs->r10;
+
+    return (word_t)shm_get(size, key, shmflg);
+}
+
+// shmat(shmid, shmaddr, shmflg)
+// 成功返回用户虚拟地址, 失败返回符号扩展的负错误码
+static word_t sys_shmat(struct pt_regs *regs)
+{
+    int       shmid   = (int)regs->rsi;
+    uintptr_t shmaddr = (uintptr_t)regs->rdx;
+    int       shmflg  = (int)regs->r10;
+
+    return (word_t)shm_at(shmid, shmaddr, shmflg);
+}
+
+// shmdt(shmaddr)
+static word_t sys_shmdt(struct pt_regs *regs)
+{
+    uintptr_t shmaddr = (uintptr_t)regs->rsi;
+
+    return (word_t)shm_dt(shmaddr);
 }
 
 static word_t sys_sigaction(struct pt_regs *regs)
@@ -233,6 +263,9 @@ void arch_syscall_init(void)
     register_syscall(NR_KILL, sys_kill);
     register_syscall(NR_SACT, sys_sigaction);
     register_syscall(NR_SRET, sys_sigret);
+    register_syscall(NR_SHMGET, sys_shmget);
+    register_syscall(NR_SHMAT, sys_shmat);
+    register_syscall(NR_SHMDT, sys_shmdt);
     return;
 }
 

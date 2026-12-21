@@ -26,7 +26,7 @@
 
 #define IS_KERN_TASK(TASK) (((TASK)->task_flags) == KERN_TASK)
 #define IS_SERV_TASK(TASK) (((TASK)->task_flags) == SERV_TASK)
-#define IS_USER_TASK(TASK) (((TASK)->task_flags) == SERV_TASK)
+#define IS_USER_TASK(TASK) (((TASK)->task_flags) == USER_TASK)
 
 // 判断是否是运行在用户态的任务
 #define IS_USER_PROG(TASK) (((TASK)->task_flags) >= SERV_TASK)
